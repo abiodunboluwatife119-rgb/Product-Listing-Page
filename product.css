@@ -1,0 +1,39 @@
+.formcontrol {
+    border: 1px solid black;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+.add-btn {
+    background: linear-gradient(90deg, #6C63FF, #8B5CF6);
+    border: none;
+    border-radius: 12px;
+    padding: 10px;
+    font-weight: bold;
+    transition: .1s;
+}
+
+.add-btn:hover {
+    transform: translateY(-3px);
+
+    box-shadow: 0 10px 20px rgba(107, 99, 255, 0.981);
+
+}
+
+.input-group-text {
+    border-radius: 10px 0 0 10px;
+}
+
+.input-group-text {
+    background: purple;
+    color: white;
+    border: none;
+}
+
+body {
+    background:
+        radial-gradient(circle at top left, #c7d2fe 0%, transparent 35%),
+        radial-gradient(circle at bottom right, #ddd6fe 0%, transparent 35%),
+        #f8fafc;
+    min-height: 100vh;
+}

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="product.css">
+</head>
+
+<body onload="showButtons(), getFromLocal()">
+    <div class="container" style="max-width: 1300px;">
+        <nav class="navbar navbar-dark bg-dark shadow mb-4">
+            <div class="container">
+                <a class="navbar-brand fs-3 fw-bold" href="#">
+                    🛍️ Product Listing Page
+                </a>
+            </div>
+        </nav>
+        <div class="card shadow-lg border-0 rounded-4 p-3 mb-3">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <input class="form-control mb-3" type="text" id="prodName" placeholder="&#127991;Product Name"
+                        autofocus />
+                </div>
+                <div class="col-md-3">
+                    <input class="form-control mb-3" type="text" id="prodPrice" placeholder="&#128178;Enter Price" />
+                </div>
+                <div class="col-md-3">
+                    <input class="form-control mb-3" type="text" id="prodQuantity"
+                        placeholder="&#128221;Enter Quantity" />
+                </div>
+                <div class="col-md-3">
+                    <input class="form-control mb-3" type="text" id="prodImage" placeholder="Enter ImageURL" />
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-success w-100 mt-3 mb-3" onclick="submitProduct()">&#10133; Add Product</button><br />
+
+        <div class="card shadow-sm border-0 rounded-4 p-4 mb-5">
+
+            <h5 class="fw-bold mb-3">Search Products</h5>
+
+            <div class="input-group">
+                <span class="input-group-text">🔍</span>
+
+                <input id="searchInput" type="text" class="form-control" placeholder="Search products..."
+                    onkeyup="searchItem()">
+            </div>
+
+        </div>
+
+        <div class="row mt-4">
+
+            <!-- Products -->
+            <div class="col-lg-8">
+                <div id="result" class="d-flex flex-wrap gap-3"></div>
+            </div>
+
+            <!-- Shopping Cart -->
+            <div class="col-lg-4">
+                <div class="card shadow-lg border-0 rounded-4 p-3">
+                    <h3 class="fw-bold mb-3">
+                        🛒 Shopping Cart
+                    </h3>
+                    <div id="cartResult"></div>
+                </div>
+            </div>
+        </div>
+        <br /><br />
+        <div id="disp" class="text-center mt-4">
+            <button class="btn btn-outline-secondary rounded-pill px-4 me-2" onclick="deleteLast()">delete last</button>
+            <button class="btn btn-outline-secondary rounded-pill px-4 me-2" onclick="clearItems()">delete all</button><br />
+        </div>
+
+        <script>
+            let color = "dark";
+            let prodArray = [];
+
+            function showButtons() {
+                if (prodArray.length == 0) {
+                    console.log(prodArray.length);
+
+                    document.getElementById("disp").style.display = "none";
+                    console.log("omo");
+                } else if (prodArray.length >= 1) {
+                    console.log(prodArray.length);
+
+                    document.getElementById("disp").style.display = "block";
+                } else {
+                    console.log("hello");
+                }
+            }
+
+            function submitProduct() {
+                console.log(prodName.value);
+
+                let prodObj = {
+                    prodName: prodName.value,
+                    prodPrice: (prodPrice.value),
+                    prodQuantity: (prodQuantity.value),
+                    prodImage: prodImage.value,
+                    cartAdded: false,
+                };
+                if (
+                    prodName.value.trim() === "" ||
+                    prodPrice.value.trim() === "" ||
+                    prodQuantity.value.trim() === ""
+                ) {
+                    alert("Please fill all fields.");
+                    return;
+                }
+
+                prodArray.push(prodObj);
+                saveToLocal();
+
+                console.log(prodArray);
+
+                displayProd();
+                displayCart();
+
+                prodName.value = "";
+
+                showButtons();
+            }
+
+            function saveToLocal() {
+                let convProd = JSON.stringify(prodArray);
+                localStorage.setItem("products", convProd);
+            }
+
+            const searchItem = () => {
+                const searchTerm = searchInp.value.trim().toLowerCase();
+
+                if (searchTerm === "") {
+                    displayProd();
+                    return;
+                }
+
+                const searched = prodArray.filter(product => {
+                    return (
+                        product.prodName.toLowerCase().includes(searchTerm) ||
+                        product.prodPrice.toString().includes(searchTerm)
+                    );
+                });
+
+                displayProd(searched);
+            };
+
+            function getFromLocal() {
+                let itemsFromLocal = localStorage.getItem("products");
+                let convProd = JSON.parse(itemsFromLocal) || [];
+                console.log(convProd);
+                prodArray = convProd;
+                console.log(prodArray);
+                displayProd();
+                displayCart();
+                showButtons();
+
+                // if(convProd===null){
+                //   console.log("nothing in local");
+
+                // }else{
+                //   prodArray=convProd
+                // console.log(prodArray);
+                //   displayProd()
+                // }
+            }
+
+            function displayProd(products = prodArray) {
+                result.innerHTML = "";
+
+                for (let i = 0; i < products.length; i++) {
+
+                    // Find the product's real index in prodArray
+                    let realIndex = prodArray.indexOf(products[i]);
+
+                    result.innerHTML += `
+        <div class="card shadow" style="width: 18rem;">
+            <img src="${products[i].prodImage}" class="card-img-top" alt="Product Image" style="height:220px; object-fit:cover;">
+
+            <div class="card-body">
+                <h5 class="card-title">${products[i].prodName}</h5>
+
+                <p class="card-text">
+                    <strong>Quantity:</strong> ${products[i].prodQuantity}
+                </p>
+
+                <p class="card-text">
+                    <strong>Price:</strong> $${products[i].prodPrice}
+                </p>
+
+                <div class="d-flex gap-2 mb-2">
+                    <button class="btn btn-danger"
+                        onclick="deleteItem(${realIndex})">
+                        Delete
+                    </button>
+
+                    <button class="btn btn-primary"
+                        onclick="editItem(${realIndex})">
+                        Edit
+                    </button>
+                </div>
+
+                <button
+                    id="cart${realIndex}"
+                    class="btn text-white w-100"
+                    style="background-color:${products[i].cartAdded ? "green" : "black"}"
+                    onclick="addToCart(${realIndex})">
+
+                    ${products[i].cartAdded ? "✅ Added" : "🛒 Add to Cart"}
+
+                </button>
+            </div>
+        </div>
+        `;
+                }
+            }
+
+            function displayCart() {
+
+                cartResult.innerHTML = "";
+
+                const cartItems = prodArray.filter(product => product.cartAdded);
+
+                if (cartItems.length === 0) {
+                    cartResult.innerHTML = `
+            <h5 class="text-center text-secondary">
+                🛒 Your cart is empty
+            </h5>
+        `;
+                    return;
+                }
+
+                cartItems.forEach(product => {
+
+                    cartResult.innerHTML += `
+
+            <div class="card border-0 shadow-sm rounded-4 mb-3 p-2">
+
+                <div class="row g-0 align-items-center">
+
+                    <div class="col-4">
+                        <img
+                            src="${product.prodImage}"
+                            class="img-fluid rounded-3"
+                            style="height:50px; width:100%; object-fit:cover;">
+                    </div>
+
+                    <div class="col-8">
+
+                        <div class="card-body py-1">
+
+                            <h6 class="fw-bold mb-1">
+                                ${product.prodName}
+                            </h6>
+
+                            <h5 class="text-primary fw-bold">
+                                $${product.prodPrice}
+                            </h5>
+
+                            <small class="text-secondary">
+                                Quantity: ${product.prodQuantity}
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        `;
+
+                });
+
+            }
+            function deleteLast() {
+                prodArray.pop();
+
+                displayProd();
+                displayCart();
+                saveToLocal();
+                showButtons();
+            }
+
+            function deleteFirst() {
+                prodArray.shift();
+                saveToLocal();
+                displayProd();
+            }
+
+            function reverseProd() {
+                prodArray.reverse();
+                saveToLocal();
+                displayProd();
+            }
+            function clearItems() {
+                prodArray = [];
+                saveToLocal();
+                displayProd();
+                displayCart();
+            }
+
+            function deleteItem(index = 0) {
+                console.log(index);
+
+                prodArray.splice(index, 1);
+                saveToLocal();
+
+                displayProd();
+                displayCart();
+                showButtons();
+            }
+
+            function addToCart(index) {
+
+                prodArray[index].cartAdded = !prodArray[index].cartAdded;
+
+                let cartt = document.getElementById(`cart${index}`);
+
+                if (prodArray[index].cartAdded) {
+                    cartt.style.backgroundColor = "green";
+                    cartt.innerText = "Added to cart";
+                } else {
+                    cartt.style.backgroundColor = "black";
+                    cartt.innerText = "Add to cart";
+                }
+
+                saveToLocal();
+                displayCart();
+            }
+            function editItem(index) {
+                console.log(index);
+
+                const newProdName = prompt(
+                    "Product name to edit?",
+                    prodArray[index].prodName
+                );
+                const newProdPrice = prompt(
+                    "Product price to edit?",
+                    prodArray[index].prodPrice
+                );
+                const newProdQuantity = prompt(
+                    "Product quantity to edit?",
+                    prodArray[index].prodQuantity
+                );
+                const newProdImage = prompt(
+                    "Product price to edit?",
+                    prodArray[index].prodImage
+                );
+
+                prodArray.splice(index, 1, {
+                    prodName: newProdName ? newProdName : prodArray[index].prodName,
+                    prodPrice: newProdPrice ? newProdPrice : prodArray[index].prodPrice,
+                    prodImage: newProdImage ? newProdImage : prodArray[index].prodImage,
+                    prodQuantity: newProdQuantity
+                        ? newProdQuantity
+                        : prodArray[index].prodQuantity,
+                    cartAdded: prodArray[index].cartAdded
+                });
+
+                saveToLocal();
+                displayProd();
+                displayCart();
+
+                // prodArray.splice(index, 1, newProdName )
+            }
+
+            //assignment
+            // create a card that displays the products that have been added to cart on the screen as it is showin in the console
+            //make the UI finer
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+            crossorigin="anonymous"></script>
+    </div>
+</body>
+
+</html>
